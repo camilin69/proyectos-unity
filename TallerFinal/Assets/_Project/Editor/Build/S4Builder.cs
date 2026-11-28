@@ -131,7 +131,7 @@ namespace Dream.EditorTools.Build
                 Prim(PrimitiveType.Cylinder, $"Nenufar_{i:00}", g, pos, new Vector3(1.4f, 0.01f, 1.4f), pad, null, null, false);
                 if (i % 3 == 1) Prim(PrimitiveType.Sphere, "Flor", g, pos + Vector3.up * 0.12f, new Vector3(0.3f, 0.2f, 0.3f), flower, null, null, false);
             }
-            Memory(a.transform, new Vector3(16.3f, 0.9f, 5.3f), "El agua guarda el cielo para que no se pierda.");
+            Memory(a.transform, new Vector3(16.3f, 0.9f, 5.3f), "Lagunas mentales.");
 
             // llegada: abre los ojos bajo el agua y sale tomando aire
             var w0 = Shot(1.6f, "negro y silencio");

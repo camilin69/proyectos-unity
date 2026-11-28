@@ -93,7 +93,7 @@ namespace Dream.EditorTools.Build
             for (int i = 0; i < steps; i += 3)
                 AddLight("Luz_escalera", hall, LightType.Point, new Vector3(sx0 + i * run, (i + 1) * rise + 1.4f, wz - 0.8f), Vector3.zero, new Color(1f, 0.8f, 0.88f), 220f, 4f, 60f, null, false);
             AddLight("Luz_Atrio", hall, LightType.Rectangle, new Vector3(0f, high - 0.05f, (deckZ + wz) * 0.5f), new Vector3(90f, 0f, 0f), new Color(1f, 0.9f, 0.95f), 6000f, 20f, 60f, new Vector2(10f, 3f), true);
-            Memory(a.transform, new Vector3(sx0 - 0.8f, 1.0f, wz - 0.9f), "Un eco que repite tu nombre en una sala vacía.");
+            Memory(a.transform, new Vector3(sx0 - 0.8f, 1.0f, wz - 0.9f), "El camino es corto.");
             CheckpointAt(a.transform, new Vector3(-2f, 0.05f, deckZ + 2f), 0f, new Vector3(4f, 3f, 3f));
 
             // ---------- llegada: sale de la luz del tunel a la pasarela ----------

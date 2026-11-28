@@ -56,7 +56,7 @@ namespace Dream.EditorTools.Build
                         float yawIn = s < 0 ? 90f : -90f;                       // se inclinan hacia el camino
                         Palm(palms, new Vector3(x, G(x, zz), zz), 14f + (float)rng.NextDouble() * 8f, 7f + (float)rng.NextDouble() * 8f, rng, out _, yawIn, 14);
                     }
-            Memory(a.transform, new Vector3(0.6f, G(0.6f, 4f) + 1.0f, 4f), "El mar sigue hablando aunque nadie lo escuche.");
+            Memory(a.transform, new Vector3(0.6f, G(0.6f, 4f) + 1.0f, 4f), "Nunca pierdas la calma, siempre hay una salida.");
 
             // laberinto de setos podados con almenas (z 46..70); adentro todo se oscurece
             const float u = 1.7f, mz0 = 26f; const int cells = 7, n = cells * 2 + 1;

@@ -153,7 +153,7 @@ namespace Dream.EditorTools.Build
             for (float x = -4f; x > -BL + 3f; x -= 5f)
                 AddLight("Luna_en_el_hueco", g, LightType.Point, new Vector3(x, y2 + 4.5f, Fm), Vector3.zero, new Color(0.8f, 0.85f, 1f), 1100f, 9f, 60f, null, false);
 
-            Memory(a.transform, new Vector3(0f, y2 + 1.05f, Fm), "Todas las puertas daban al mismo pasillo; solo una tenía luz.");
+            Memory(a.transform, new Vector3(0f, y2 + 1.05f, Fm), "Al final del pasillo, eres lo único que no puedes perder.");
             CheckpointAt(a.transform, new Vector3(0f, y1 + 0.05f, 12f), 0f, new Vector3(2f * HalfW, 2.4f, 1f));
             CheckpointAt(a.transform, new Vector3(0f, y2 + 0.05f, 30f), 0f, new Vector3(2f * HalfW, 2.4f, 1f));
 

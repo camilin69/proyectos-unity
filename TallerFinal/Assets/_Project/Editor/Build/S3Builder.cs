@@ -147,7 +147,7 @@ namespace Dream.EditorTools.Build
                 if (Vector3.Distance(pos, dense) < 45f || Mathf.Abs(pos.x) < 18f && pos.z > 165f) continue;
                 CloudPuff($"Nube_{i:00}", clouds, pos, new Vector3(56f, 20f, 44f) * (0.7f + (float)rng2.NextDouble() * 0.6f), 6f, Color.white);
             }
-            var memory = Memory(a.transform, dense + Vector3.up * 9.6f, "Desde arriba todo cabe en la palma de la mano.");
+            var memory = Memory(a.transform, dense + Vector3.up * 9.6f, "Entre el cielo y la tierra.");
 
             // ---------- tras el recuerdo: baja a la ladera (angulo bajo, como el video) ----------
             const float landZ = 34f;

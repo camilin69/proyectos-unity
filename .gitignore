@@ -60,3 +60,7 @@ docs/produccion/evidencia/
 # volcados de bash de Windows
 *.stackdump
 *.stackdump.meta
+
+# archivos de entrega comprimidos: se generan, no se versionan
+*.rar
+TallerFinal/Build/

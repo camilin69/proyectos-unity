@@ -147,7 +147,7 @@ namespace Dream.EditorTools.Build
             var otherSky = EmissiveTexMat("M_Otro_Cielo", GradientTex("T_Otro_Cielo", new Color(1f, 0.78f, 0.62f), new Color(0.55f, 0.5f, 0.95f)), 2500f);
             Prim(PrimitiveType.Quad, "Otro_cielo", special.transform, new Vector3(0f, gz + 1.1f, 40.0f), new Vector3(1f, 2.2f, 1f), otherSky, null, Vector3.zero, false);
             AddLight("Resplandor", special.transform, LightType.Point, new Vector3(0f, gz + 1.2f, 39.4f), Vector3.zero, new Color(1f, 0.8f, 0.85f), 900f, 9f);
-            Memory(a.transform, new Vector3(0.8f, gz + 0.35f, 39.2f), "Una puerta que no lleva a ninguna parte, y aun así quisiste abrirla.");
+            Memory(a.transform, new Vector3(0.8f, gz + 0.35f, 39.2f), "Una puerta que no volverá a abrir.");
 
             // salida: el viento lo levanta
             var skyPoint = Point("Mira_cielo", a.transform, new Vector3(0f, gz + 25f, 90f));

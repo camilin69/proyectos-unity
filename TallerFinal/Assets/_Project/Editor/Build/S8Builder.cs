@@ -42,7 +42,7 @@ namespace Dream.EditorTools.Build
             var door = Door("Ultima_puerta", st, new Vector3(0f, topY, topZ + 5f), 0f, trim, Palette.Cream);
             BoxMinMax("Mas_alla", st, new Vector3(-0.7f, topY - 0.6f, topZ + 5.5f), new Vector3(0.7f, topY, topZ + 8f), Palette.Carpet, SurfaceType.Carpet);
             Prim(PrimitiveType.Quad, "Luz_final", st, new Vector3(0f, topY + 1.3f, topZ + 7.5f), new Vector3(3f, 3.5f, 1f), Palette.BlindingLight, null, Vector3.zero, false);
-            var memory = Memory(a.transform, new Vector3(0f, topY + 0.9f, topZ + 2.5f), "Al final de la escalera estaba la habitación de siempre.");
+            var memory = Memory(a.transform, new Vector3(0f, topY + 0.9f, topZ + 2.5f), "La luz que me ha estado persiguiendo.");
 
             // nubes bajo los pies: niebla volumetrica local, rosada por la luz de la escalera
             var clouds = Group("Nubes");

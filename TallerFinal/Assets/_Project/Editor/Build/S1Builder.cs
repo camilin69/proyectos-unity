@@ -54,7 +54,7 @@ namespace Dream.EditorTools.Build
             Prim(PrimitiveType.Quad, "Cortina_D", room, new Vector3(0.78f, 1.75f, 2.36f), new Vector3(0.5f, 1.6f, 1f), checker, null, new Vector3(0f, 180f, 0f), false);
 
             Details(room);
-            Memory(room, new Vector3(0.62f, 0.32f, 2.2f), "La luz de la mañana en el azulejo. Alguien abre la ventana para que entre el día.");
+            Memory(room, new Vector3(0.62f, 0.32f, 2.2f), "La habitación del tiempo.");
 
             // la puerta y la luz cegadora detras
             var door = Door("Puerta", room, new Vector3(3.07f, 0f, 0f), 90f, ivory, ivory);
