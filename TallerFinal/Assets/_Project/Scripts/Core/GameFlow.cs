@@ -98,8 +98,11 @@ namespace Dream
                 tod.moonDirection = (Quaternion.AngleAxis(-11f, Vector3.Cross(Vector3.up, win)) * win).normalized;   // baja: se ve por la ventana
                 tod.GoTo(3f + 33f / 60f + 0.001f, 0f);                         // 03:33, y ahi se queda
             }
+            // la puerta da a un camino de nubes que no termina
+            foreach (var cp in FindObjectsByType<CloudPath>(FindObjectsInactive.Include))
+                if (cp.gameObject.scene == scene) cp.gameObject.SetActive(true);
             SetState(GameState.Playing);
-            UI.HudView.Instance?.ShowHint("Son las 3:33. El tiempo se detuvo.");
+            UI.HudView.Instance?.ShowHint("Son las 3:33. El tiempo se detuvo. Afuera, las nubes forman un camino.");
             if (fader) yield return fader.Fade(Color.black, 0f, 2f);
         }
 

@@ -145,6 +145,11 @@ namespace Dream.EditorTools.Build
             ScatterInstanced(field, "grass_medium_02", 1000, Side(-24f, t1 + 25f, 1.9f, 30f, 0.25f), G, new Vector2(1.6f, 2.4f), 35, 1f);
             Scatter("boulder_01", jungle, 16, Side(-24f, t1 + 20f, 3f, 28f, 0.1f), G, new Vector2(1.4f, 2.8f), 36, 0.004f, SurfaceType.Stone, true);
             Scatter("namaqualand_boulder_02", jungle, 10, Side(-15f, t1 + 20f, 6f, 30f, 0.1f), G, new Vector2(2.5f, 4.5f), 38, 0.004f, SurfaceType.Stone, true);
+            // mas sotobosque junto al camino y piedras sueltas
+            ScatterInstanced(field, "weed_plant_02", 360, Side(-20f, t1 + 25f, 1.9f, 22f, 0.25f), G, new Vector2(1.5f, 2.4f), 39, 0.7f);
+            ScatterInstanced(field, "shrub_01", 90, Side(-20f, t1 + 25f, 2.5f, 28f, 0.25f), G, new Vector2(1.6f, 2.4f), 40, 0.35f, false, 4000);
+            ScatterInstanced(field, "stone_01", 220, Side(-22f, t1 + 25f, 1.9f, 20f, 0.2f), G, new Vector2(0.7f, 1.5f), 42, 0f, false, 2100);
+            ScatterInstanced(field, "grass_medium_01", 900, Side(-22f, t1 + 25f, 1.9f, 24f, 0.25f), G, new Vector2(1.6f, 2.4f), 43, 1f, false, 1600);
             var jr = new System.Random(41);
             for (int i = 0; i < 36; i++)
             {

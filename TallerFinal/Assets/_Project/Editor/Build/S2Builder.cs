@@ -96,7 +96,17 @@ namespace Dream.EditorTools.Build
             ScatterInstanced(field, "flower_ursinia", 1400, Near(50f, 0f, 0.45f), G, new Vector2(2.0f, 2.9f), 4, 0.8f);
             ScatterInstanced(field, "dandelion_01", 600, Near(45f, 0f, 0.35f), G, new Vector2(2.0f, 2.6f), 5, 0.9f);
             ScatterInstanced(field, "shrub_02", 70, Near(110f, 18f, 0.3f), G, new Vector2(0.9f, 1.4f), 6, 0.25f, true);
-            Scatter("boulder_01", veg, 9, Near(80f, 12f), G, new Vector2(0.8f, 1.8f), 7, 0.004f, SurfaceType.Stone, true);
+            Scatter("boulder_01", veg, 18, Near(80f, 12f), G, new Vector2(0.8f, 1.8f), 7, 0.004f, SurfaceType.Stone, true);
+            // mas densidad: otra especie de pasto, flores de otro color, arbustos bajos, maleza y piedritas sueltas
+            ScatterInstanced(field, "grass_medium_01", 2600, Near(60f, 0f, 0.35f), G, new Vector2(1.8f, 2.6f), 81, 1f, false, 1600);
+            ScatterInstanced(field, "flower_heliophila", 260, Near(45f, 4f, 0.5f), G, new Vector2(1.6f, 2.2f), 82, 0.8f, false, 6000);
+            ScatterInstanced(field, "weed_plant_02", 420, Near(60f, 2f, 0.4f), G, new Vector2(1.4f, 2.2f), 83, 0.7f);
+            ScatterInstanced(field, "shrub_03", 90, Near(90f, 10f, 0.3f), G, new Vector2(1.0f, 1.6f), 84, 0.3f, true);
+            ScatterInstanced(field, "shrub_01", 50, Near(100f, 14f, 0.3f), G, new Vector2(0.8f, 1.3f), 85, 0.3f, true, 4000);
+            ScatterInstanced(field, "stone_01", 320, Near(55f, 0f, 0.3f), G, new Vector2(0.6f, 1.4f), 86, 0f, false, 2100);
+            // piedras al borde del sendero
+            ScatterInstanced(field, "stone_01", 140, r => { float z = Mathf.Lerp(-2f, 41f, (float)r.NextDouble()); float x = (r.NextDouble() < 0.5 ? -1f : 1f) * Mathf.Lerp(1.5f, 2.3f, (float)r.NextDouble()); return new Vector2(x, z); },
+                             G, new Vector2(0.5f, 1.1f), 87, 0f, false, 2100);
             PolyModel("tree_stump_01", veg, new Vector3(-7f, G(-7f, 12f), 12f), 35f, SurfaceType.Wood);
             Forest(root, G);
             var shadows = new GameObject("Sombras_de_nubes").AddComponent<SunCookie>();
@@ -179,17 +189,17 @@ namespace Dream.EditorTools.Build
 
             GlobalVolume("Ambiente_Pradera", a.transform, Profile("S2_Pradera", p =>
             {
-                // el cielo de nubes de dream/ con nubes de algodon de azucar: rosas, magenta, moradas y violetas
-                HdriSkyOverride(p, Hdri("dream_cotton_sky.png"), 0f, 26000f);
+                // cielo azul profundo de verano (la foto de referencia): las nubes blancas son los racimos de CottonSky
+                DreamSky(p, 14.1f);
                 // euforia: neblina luminosa que hace brillar las colinas, bloom amplio y color saturado y calido
-                Fog(p, 650f, 55f, new Color(1f, 0.97f, 0.93f));
+                Fog(p, 650f, 160f, new Color(0.9f, 0.94f, 1f));
                 var bl = p.Add<Bloom>(); bl.intensity.Override(0.45f); bl.scatter.Override(0.8f); bl.threshold.Override(0.8f);
-                var ca = p.Add<ColorAdjustments>(); ca.saturation.Override(28f); ca.contrast.Override(6f); ca.postExposure.Override(0.35f);
+                p.TryGet<ColorAdjustments>(out var ca); ca.saturation.Override(24f); ca.contrast.Override(8f); ca.postExposure.Override(0.25f);
                 var wb = p.Add<WhiteBalance>(); wb.temperature.Override(5f); wb.tint.Override(3f);
             }), 1f);
             Dress(a.transform, G);
-            CottonSky(null, new Vector3(0f, 0f, 18f), 46, 260f, 1300f, 140f, 320f, 9f, 16f,
-                      new[] { new Color(1f, 0.72f, 0.86f), new Color(0.95f, 0.55f, 0.85f), new Color(0.78f, 0.6f, 0.95f), new Color(0.66f, 0.55f, 0.95f), new Color(1f, 0.88f, 0.94f) }, 61);
+            CottonSky(null, new Vector3(0f, 0f, 18f), 64, 260f, 1300f, 140f, 320f, 9f, 16f,
+                      new[] { Color.white, new Color(1f, 0.93f, 0.96f), new Color(0.95f, 0.93f, 1f) }, 61);
             Save(scene, "S2_Pradera");
         }
     }

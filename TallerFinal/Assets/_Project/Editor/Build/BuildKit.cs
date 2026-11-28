@@ -146,49 +146,98 @@ namespace Dream.EditorTools.Build
             return m;
         }
 
-        // Cielo de nubes de algodon (Art/Models/Generados/Nubes_Algodon.fbx, modeladas con metaballs en Blender):
-        // count nubes en un anillo alrededor de center, entre dos alturas, de colores de la paleta, viajando con el viento.
+        // Sprites de nube cumulo renderizados en volumen (tools/taller_final/nubes_volumetricas_blender.py): blancos con
+        // tope brillante, panza en sombra y bordes deshilachados, con fondo transparente.
+        public const string CloudSpriteDir = GenDir + "/Nubes";
+
+        public static Texture2D[] CloudSprites()
+        {
+            var list = new System.Collections.Generic.List<Texture2D>();
+            for (int i = 0; i < 16; i++)
+            {
+                string path = $"{CloudSpriteDir}/T_Nube_{i}.png";
+                var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (imp == null) continue;
+                if (!imp.alphaIsTransparency || imp.wrapMode != TextureWrapMode.Clamp || imp.npotScale != TextureImporterNPOTScale.None)
+                {
+                    // recortadas a la nube (menos pixeles transparentes que dibujar): sin escalar a potencia de dos
+                    imp.alphaIsTransparency = true; imp.wrapMode = TextureWrapMode.Clamp; imp.mipmapEnabled = true;
+                    imp.npotScale = TextureImporterNPOTScale.None; imp.SaveAndReimport();
+                }
+                list.Add(AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+            }
+            return list.ToArray();
+        }
+
+        // Material de una nube como niebla: Lit transparente (el sol y la exposicion de cada escena la iluminan) con
+        // un brillo propio suave para que a contraluz no se vuelva una mancha oscura.
+        public static Material CloudSpriteMat(Texture2D tex, Color tint, float glowNits, string tag)
+        {
+            var m = Mat($"M_Nube_{tex.name}_{ColorUtility.ToHtmlStringRGB(tint)}{tag}", tint, 0f, 0f, tint, glowNits, true, true);
+            m.SetTexture("_BaseColorMap", tex);
+            m.SetTexture("_EmissiveColorMap", tex);
+            m.SetFloat("_UVBase", 0f);
+            m.SetFloat("_ReceivesSSR", 0f);
+            m.SetFloat("_EnableFogOnTransparent", 1f);            // a lo lejos se funden con el cielo
+            m.enableInstancing = true;
+            HDMaterial.ValidateMaterial(m);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        // Una nube = racimo de sprites volumetricos superpuestos (centro grande, lobulos a los lados y arriba) que
+        // siempre mira a la camara: se ve como niebla densa con forma de cumulo, no como un objeto solido.
+        public static Transform CloudCluster(Transform parent, string name, Vector3 pos, float size, Material[] mats, System.Random rng)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            int n = 3 + rng.Next(2);
+            for (int k = 0; k < n; k++)
+            {
+                float s = k == 0 ? 1f : 0.5f + (float)rng.NextDouble() * 0.35f;
+                var off = k == 0 ? Vector3.zero : new Vector3(((float)rng.NextDouble() - 0.5f) * 0.9f, ((float)rng.NextDouble() - 0.2f) * 0.22f, ((float)rng.NextDouble() - 0.5f) * 0.1f);
+                var mat = mats[rng.Next(mats.Length)];
+                var tex = mat.GetTexture("_BaseColorMap");
+                float aspect = tex ? (float)tex.height / tex.width : 1f;   // el sprite viene recortado a la nube
+                var q = Prim(PrimitiveType.Quad, $"Lobulo_{k}", go.transform, pos, Vector3.one, mat, null, null, false);
+                Static(q, false);
+                q.transform.localPosition = off * size;
+                q.transform.localRotation = Quaternion.identity;
+                float w = size * s * 0.75f;
+                q.transform.localScale = new Vector3((rng.NextDouble() < 0.5 ? -1f : 1f) * w, w * aspect, 1f);
+                var r = q.GetComponent<Renderer>();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.sortingOrder = k;
+            }
+            return go.transform;
+        }
+
+        // Cielo de nubes: count nubes en un anillo alrededor de center, entre dos alturas, en los colores de la paleta,
+        // viajando con el viento. emissiveFoam: brillo propio (de noche, para que se vean contra el cielo oscuro).
         public static Transform CottonSky(Transform parent, Vector3 center, int count, float rMin, float rMax, float yMin, float yMax,
                                           float sizeMin, float sizeMax, Color[] colors, int seed, float emissiveFoam = 0f)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Art/Models/Generados/Nubes_Algodon.fbx");
-            var meshes = src.GetComponentsInChildren<MeshFilter>().Select(f => f.sharedMesh).ToArray();
-            // espuma densa (tools/taller_final/texturas_hojas.py): burbujas en relieve, proyectadas en el espacio de cada
-            // nube (la textura viaja con ella)
-            var foamA = AssetDatabase.LoadAssetAtPath<Texture2D>(GenDir + "/T_Espuma_albedo.png");
-            var foamNPath = GenDir + "/T_Espuma_normal.png";
-            var foamImp = AssetImporter.GetAtPath(foamNPath) as TextureImporter;
-            if (foamImp && foamImp.textureType != TextureImporterType.NormalMap) { foamImp.textureType = TextureImporterType.NormalMap; foamImp.SaveAndReimport(); }
-            var foamN = AssetDatabase.LoadAssetAtPath<Texture2D>(foamNPath);
-            var mats = colors.Select((c, i) =>
-            {
-                var m = Mat($"M_Algodon_{i}_{ColorUtility.ToHtmlStringRGB(c)}{(emissiveFoam > 0f ? "_Noche" : "")}", c, 0f, 0f, c, emissiveFoam > 0f ? emissiveFoam : 6f);
-                if (emissiveFoam > 0f && foamA) m.SetTexture("_EmissiveColorMap", foamA);
-                if (foamA) m.SetTexture("_BaseColorMap", foamA);
-                if (foamN) { m.SetTexture("_NormalMap", foamN); m.SetFloat("_NormalScale", 1.6f); }
-                m.SetFloat("_UVBase", 5f); m.SetFloat("_ObjectSpaceUVMapping", 1f); m.SetFloat("_TexWorldScale", 1f / 4.5f);   // burbujas grandes: se leen de lejos
-                HDMaterial.ValidateMaterial(m);
-                EditorUtility.SetDirty(m);
-                return m;
-            }).ToArray();
+            var sprites = CloudSprites();
+            string tag = emissiveFoam > 0f ? "_Noche" : "";
+            float glow = emissiveFoam > 0f ? emissiveFoam : 5000f;
+            // el tinte apenas se insinua: las nubes de la referencia son blancas con la panza gris azulada
+            var tints = colors.Select(c => Color.Lerp(c, Color.white, 0.7f)).ToArray();
+            var mats = tints.SelectMany(c => sprites.Select(t => CloudSpriteMat(t, c, glow, tag))).ToArray();
             var root = Group("Nubes_de_algodon", parent);
             var rng = new System.Random(seed);
             for (int i = 0; i < count; i++)
             {
                 float ang = (float)(rng.NextDouble() * Mathf.PI * 2f), r = Mathf.Lerp(rMin, rMax, Mathf.Sqrt((float)rng.NextDouble()));
                 float s = Mathf.Lerp(sizeMin, sizeMax, (float)rng.NextDouble()) * Mathf.Lerp(0.8f, 1.6f, r / rMax);
-                var go = new GameObject($"Nube_{i:00}");
-                go.transform.SetParent(root, false);
-                go.transform.position = center + new Vector3(Mathf.Cos(ang) * r, Mathf.Lerp(yMin, yMax, (float)rng.NextDouble()), Mathf.Sin(ang) * r);
-                go.transform.rotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
-                go.transform.localScale = new Vector3(s, s * Mathf.Lerp(0.8f, 1.15f, (float)rng.NextDouble()), s);
-                go.AddComponent<MeshFilter>().sharedMesh = meshes[rng.Next(meshes.Length)];
-                var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = mats[rng.Next(mats.Length)];
-                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                // un solo color por nube (todos sus lobulos), para que no salgan manchadas
+                int ci = rng.Next(colors.Length);
+                var own = mats.Skip(ci * sprites.Length).Take(sprites.Length).ToArray();
+                var pos = center + new Vector3(Mathf.Cos(ang) * r, Mathf.Lerp(yMin, yMax, (float)rng.NextDouble()), Mathf.Sin(ang) * r);
+                CloudCluster(root, $"Nube_{i:00}", pos, s * 13f, own, rng);
             }
             var cc = root.gameObject.AddComponent<CottonClouds>();
-            cc.center = center; cc.radius = rMax; cc.speed = 3.5f;
+            cc.center = center; cc.radius = rMax; cc.speed = 3.5f; cc.faceCamera = true;
             return root;
         }
 
@@ -324,11 +373,15 @@ namespace Dream.EditorTools.Build
 
         // Igual que Scatter, pero sin objetos: las matas van a un WindField (instancing + vaiven del viento).
         public static void ScatterInstanced(WindField field, string id, int count, System.Func<System.Random, Vector2?> spot,
-                                            System.Func<float, float, float> groundY, Vector2 scale, int seed, float stiffness = 1f, bool shadows = false)
+                                            System.Func<float, float, float> groundY, Vector2 scale, int seed, float stiffness = 1f, bool shadows = false,
+                                            int maxVerts = int.MaxValue)
         {
             var temp = PolyModel(id, null, Vector3.zero, 0f, null, false);
             if (!temp) return;
-            var variants = temp.GetComponentsInChildren<MeshRenderer>();
+            // maxVerts: deja fuera las variantes pesadas (los LOD0 de Poly Haven) cuando se siembran miles
+            var all = temp.GetComponentsInChildren<MeshRenderer>();
+            var variants = all.Where(r => r.GetComponent<MeshFilter>().sharedMesh.vertexCount <= maxVerts).ToArray();
+            if (variants.Length == 0) variants = new[] { all.OrderBy(r => r.GetComponent<MeshFilter>().sharedMesh.vertexCount).First() };
             var mats = new System.Collections.Generic.List<Matrix4x4>[variants.Length];
             var pts = new System.Collections.Generic.List<Vector3>[variants.Length];
             for (int i = 0; i < variants.Length; i++) { mats[i] = new(); pts[i] = new(); }

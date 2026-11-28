@@ -2,12 +2,14 @@ using UnityEngine;
 
 namespace Dream
 {
-    // Nubes de algodon de azucar: mallas densas (modeladas en Blender) que viajan despacio con el viento y respiran
-    // un poco, como si se estuvieran formando. Cuando una se aleja demasiado del centro, reaparece del otro lado.
+    // Nubes del cielo: racimos de sprites volumetricos (cumulos renderizados en Blender) que viajan despacio con el
+    // viento y respiran un poco, como si se estuvieran formando. Cada racimo mira siempre a la camara, asi se ve como
+    // una nube de niebla densa desde cualquier lado. Cuando una se aleja demasiado del centro, reaparece del otro lado.
     public class CottonClouds : MonoBehaviour
     {
         public float speed = 4f, radius = 1400f;
         public Vector3 center;
+        [Tooltip("Gira cada nube hacia la camara (racimos de sprites)")] public bool faceCamera;
 
         Transform[] _clouds;
         Vector3[] _scale;
@@ -38,6 +40,19 @@ namespace Dream
                 c.position = p;
                 float b = 1f + 0.025f * Mathf.Sin(t * 0.15f + _phase[i]);
                 c.localScale = new Vector3(_scale[i].x * b, _scale[i].y * (2f - b), _scale[i].z * b);
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (!faceCamera) return;
+            var cam = Camera.main;
+            if (!cam) return;
+            var cp = cam.transform.position;
+            foreach (var c in _clouds)
+            {
+                var d = c.position - cp;
+                if (d.sqrMagnitude > 1e-4f) c.rotation = Quaternion.LookRotation(d, Vector3.up);   // la cara visible del quad mira a la camara
             }
         }
     }

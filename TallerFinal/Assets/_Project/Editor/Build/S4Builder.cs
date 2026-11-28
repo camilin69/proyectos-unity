@@ -105,6 +105,11 @@ namespace Dream.EditorTools.Build
             ScatterInstanced(bf, "shrub_02", 90, Rim(18.6f), GB, new Vector2(2.2f, 3.4f), 52, 0.3f, true);
             ScatterInstanced(bf, "shrub_03", 70, Rim(19.5f), GB, new Vector2(2.4f, 3.6f), 53, 0.3f, true);
             ScatterInstanced(bf, "fern_02", 160, Rim(18.3f), GB, new Vector2(1.6f, 2.4f), 54, 0.6f);
+            // flores y maleza entre los setos
+            ScatterInstanced(bf, "flower_ursinia", 160, Rim(17.8f), GB, new Vector2(1.8f, 2.6f), 55, 0.8f, false, 4000);
+            ScatterInstanced(bf, "flower_gazania", 160, Rim(17.8f), GB, new Vector2(1.8f, 2.6f), 56, 0.8f);
+            ScatterInstanced(bf, "weed_plant_02", 120, Rim(17.6f), GB, new Vector2(1.4f, 2.0f), 57, 0.7f);
+            ScatterInstanced(bf, "nettle_plant", 70, Rim(18.2f), GB, new Vector2(1.4f, 2.0f), 58, 0.8f, false, 4300);
 
             var statue = ScanMat("M_Marmol", "marble_01", new Color(1f, 1f, 1f), 1.5f, 0.3f, 0.9f);
             Vector3[] statues = { new(-21f, top, 10f), new(-21f, top, -10f), new(10f, top, -21.5f), new(-10f, top, 21.5f) };

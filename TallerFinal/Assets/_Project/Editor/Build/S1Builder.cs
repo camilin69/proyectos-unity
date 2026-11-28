@@ -142,6 +142,25 @@ namespace Dream.EditorTools.Build
             CottonSky(a.nightOnly.transform, Vector3.zero, 26, 160f, 700f, 40f, 160f, 5f, 10f, nightColors, 63, 3.5f);
             CottonSky(a.nightOnly.transform, Vector3.zero, 22, 40f, 500f, -160f, -60f, 6f, 12f, nightColors, 64, 3.5f);   // debajo de la casa
             NightKit.TwinklingStars(a.nightOnly.transform, 700, new Color(6f, 5.6f, 7f, 1f), true, 2.2f);
+            // "Seguir soñando": el camino de nubes infinito que sale por la puerta (apagado hasta que GameFlow lo enciende)
+            {
+                var foamA = AssetDatabase.LoadAssetAtPath<Texture2D>(GenDir + "/T_Espuma_albedo.png");
+                var foamN = AssetDatabase.LoadAssetAtPath<Texture2D>(GenDir + "/T_Espuma_normal.png");
+                var pathMat = Mat("M_Camino_de_Nubes", new Color(1f, 0.9f, 0.96f), 0.1f, 0f, new Color(1f, 0.82f, 0.93f), 4f);
+                if (foamA) { pathMat.SetTexture("_BaseColorMap", foamA); pathMat.SetTexture("_EmissiveColorMap", foamA); }
+                if (foamN) { pathMat.SetTexture("_NormalMap", foamN); pathMat.SetFloat("_NormalScale", 1.2f); }
+                pathMat.SetFloat("_UVBase", 5f); pathMat.SetFloat("_ObjectSpaceUVMapping", 1f); pathMat.SetFloat("_TexWorldScale", 1f / 1.5f);
+                UnityEngine.Rendering.HighDefinition.HDMaterial.ValidateMaterial(pathMat);
+                EditorUtility.SetDirty(pathMat);
+                var go = new GameObject("Camino_de_Nubes");
+                go.transform.SetParent(a.nightOnly.transform, false);
+                var cp = go.AddComponent<CloudPath>();
+                cp.start = Point("Inicio_Camino", go.transform, new Vector3(5f, 0f, 0f), 90f);   // el borde del umbral
+                cp.cloudMeshes = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(
+                    AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Art/Models/Generados/Nubes_Algodon.fbx").GetComponentsInChildren<MeshFilter>(), f => f.sharedMesh));
+                cp.cloudMaterial = pathMat;
+                go.SetActive(false);
+            }
             a.respawnBelowY = -25f;                                                                // si cae, vuelve al cuarto
             a.nightOnly.SetActive(false);
             room.RotateAround(Vector3.zero, Vector3.up, RoomYaw);

@@ -148,6 +148,18 @@ namespace Dream.Tests
             Assert.AreEqual("03:33", TimeOfDay.Format(TimeOfDay.Instance.hour), "el tiempo se detuvo a las 3:33");
             Assert.AreEqual(0, Object.FindObjectsByType<TransitionGate>(FindObjectsSortMode.None).Length, "sin paso a otro sueño");
             Assert.AreEqual(0, Object.FindObjectsByType<MemoryFragment>(FindObjectsSortMode.None).Length, "sin recuerdo");
+
+            // afuera, un camino de nubes que no termina; si cae, vuelve al cuarto
+            var path = Object.FindAnyObjectByType<CloudPath>();
+            Assert.IsNotNull(path, "el camino de nubes se enciende al seguir soñando");
+            Assert.AreEqual(path.alive, path.Count, "el camino tiene sus nubes vivas");
+            var rig = PlayerRig.Instance;
+            var room = rig.transform.position;
+            rig.Motor.Teleport(path.start.position + path.start.forward * 4f + Vector3.up * 0.1f, path.start.eulerAngles.y);
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsTrue(rig.Motor.Grounded, "se puede pisar la primera nube");
+            rig.Motor.Teleport(path.start.position + Vector3.Cross(Vector3.up, path.start.forward) * 12f, path.start.eulerAngles.y);
+            yield return Until(() => Vector3.Distance(rig.transform.position, room) < 1f, 12f, "al caer vuelve al cuarto");
         }
     }
 }

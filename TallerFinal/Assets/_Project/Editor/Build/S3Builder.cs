@@ -132,6 +132,15 @@ namespace Dream.EditorTools.Build
             ScatterInstanced(field, "dandelion_01", 500, Near(0f, 30f, 50f, 6f, 0.4f), G, new Vector2(1.8f, 2.4f), 13, 0.9f);
             ScatterInstanced(field, "shrub_02", 90, Near(0f, 60f, 140f, 30f, 0.3f), G, new Vector2(1f, 1.6f), 14, 0.25f, true);
             Scatter("boulder_01", veg, 14, Near(0f, 60f, 130f, 25f, 0.2f), G, new Vector2(1f, 2.4f), 15, 0.004f, SurfaceType.Stone, true);
+            // mas densidad en la ladera: otra especie de pasto, flores, maleza, arbustos, helechos y piedras con musgo
+            ScatterInstanced(field, "grass_medium_01", 2200, Near(0f, 25f, 58f, 4f, 0.35f), G, new Vector2(1.6f, 2.4f), 91, 1f, false, 1600);
+            ScatterInstanced(field, "flower_ursinia", 700, Near(0f, 30f, 52f, 6f, 0.45f), G, new Vector2(1.8f, 2.6f), 92, 0.8f, false, 4000);
+            ScatterInstanced(field, "flower_heliophila", 200, Near(0f, 30f, 45f, 6f, 0.5f), G, new Vector2(1.5f, 2.1f), 93, 0.8f, false, 6000);
+            ScatterInstanced(field, "weed_plant_02", 360, Near(0f, 25f, 55f, 5f, 0.4f), G, new Vector2(1.4f, 2.2f), 94, 0.7f);
+            ScatterInstanced(field, "fern_02", 300, Near(0f, 30f, 60f, 8f, 0.35f), G, new Vector2(1.4f, 2.2f), 95, 0.6f);
+            ScatterInstanced(field, "shrub_03", 110, Near(0f, 50f, 120f, 20f, 0.3f), G, new Vector2(1.0f, 1.7f), 96, 0.3f, true);
+            ScatterInstanced(field, "stone_01", 260, Near(0f, 25f, 55f, 5f, 0.3f), G, new Vector2(0.7f, 1.6f), 97, 0f, false, 2100);
+            Scatter("namaqualand_boulder_02", veg, 8, Near(0f, 60f, 130f, 30f, 0.2f), G, new Vector2(1.5f, 3f), 98, 0.004f, SurfaceType.Stone, true);
             PolyModel("tree_stump_01", veg, new Vector3(-9f, G(-9f, 26f), 26f), 20f, SurfaceType.Wood);
             S2Builder.Forest(veg, G, new Vector2(0f, 40f), 45f, 1150f, 4500,
                              (x, z) => (Mathf.Abs(x) < 26f && z > -40f && z < 80f) || (Mathf.Abs(x) < 14f && z > 80f && z < 200f));
@@ -207,7 +216,7 @@ namespace Dream.EditorTools.Build
                 Fog(p, 650f, 260f, new Color(0.86f, 0.9f, 1f));
                 DreamSky(p, 14.1f);
             }), 1f);
-            CottonSky(null, new Vector3(0f, 0f, 40f), 50, 250f, 1300f, 120f, 300f, 9f, 16f,
+            CottonSky(null, new Vector3(0f, 0f, 40f), 66, 250f, 1300f, 120f, 300f, 9f, 16f,
                       new[] { Color.white, new Color(1f, 0.9f, 0.95f), new Color(1f, 0.8f, 0.9f), new Color(0.9f, 0.86f, 1f) }, 62);
             Save(scene, "S3_Colina");
         }
