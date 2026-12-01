@@ -1,76 +1,37 @@
-# ESNEIDER: Protocolo Lázaro
+# Sueño Lúcido — Taller Final (Electiva IV, UPTC)
 
-Proyecto realizado por **Camilo Antonio Merchan Santos — 202220095** para el Taller 1 de Unity 2026.
+Proyecto de **Camilo Antonio Merchan Santos — 202220095**. Un viaje en primera persona por ocho sueños, entre el
+amanecer y la medianoche. Unity **6000.6.9f1** con **HDRP 17.6**.
 
-Es un juego de terror y acción en primera persona. Esneider despierta después de 2000 años de criopreservación dentro del búnker NEMESIS. El jugador debe explorar sus sectores, reunir equipo, enfrentarse a los robots, derrotar al Archivista y encontrar la salida.
+Esta rama contiene solo el Taller Final:
 
-## Requisitos
-
-- Windows 10 u 11 de 64 bits.
-- [Git](https://git-scm.com/download/win).
-- [Unity Hub](https://unity.com/download).
-- Unity **6000.6.1f1** con el módulo **Windows Build Support (IL2CPP)** si se desea generar un ejecutable.
-- Conexión a Internet durante la primera apertura para restaurar los paquetes declarados en `Packages/manifest.json`.
-
-No es necesario descargar `Library`, `Temp`, `Logs`, `obj`, builds ni otros archivos generados. Unity los reconstruye localmente.
-
-## Clonar y jugar desde Unity
-
-1. Clonar el repositorio:
-
-   ```powershell
-   git clone --branch taller-1 --single-branch https://github.com/camilin69/proyectos-unity.git
-   ```
-
-2. Abrir **Unity Hub** y elegir **Add > Add project from disk**.
-3. Seleccionar la carpeta `proyectos-unity/EsneiderProtocoloLazaro`.
-4. Confirmar la versión **Unity 6000.6.1f1**.
-5. Esperar a que Unity descargue los paquetes y regenere la carpeta `Library`. La primera importación puede tardar varios minutos.
-6. Abrir `Assets/_Game/Scenes/BOOT.unity`.
-7. Pulsar **Play**.
-
-## Construir el ejecutable para Windows
-
-1. Abrir el proyecto y esperar a que termine de importar sin errores.
-2. Ir a **File > Build Profiles**.
-3. Seleccionar **Windows** y la arquitectura **Intel 64-bit**.
-4. Verificar que `Assets/_Game/Scenes/BOOT.unity` sea la primera escena habilitada. Las escenas de las regiones ya están declaradas en `ProjectSettings/EditorBuildSettings.asset`.
-5. Pulsar **Build**, crear una carpeta fuera del repositorio, por ejemplo `EsneiderBuild`, y esperar a que Unity termine.
-6. Ejecutar `EsneiderProtocoloLazaro.exe` desde la carpeta generada.
-
-## Controles
-
-| Acción | Control |
+| Carpeta | Contenido |
 |---|---|
-| Moverse | WASD |
-| Mirar | Ratón |
-| Correr sin límite | Shift |
-| Agacharse / saltar | Ctrl / Espacio |
-| Interactuar | E |
-| Usar arma u objeto de la mano derecha | Clic izquierdo |
-| Encender o apagar la linterna izquierda | Clic derecho |
-| Seleccionar inventario | Teclas 1–9 o rueda del ratón |
-| Recargar | R |
-| Curarse | Q |
-| Pausa, documentos y ajustes | Esc |
-| Omitir introducción | E o Espacio |
+| `TallerFinal/` | El proyecto de Unity (abrir esta carpeta en Unity Hub) |
+| `TallerFinal/Docs/` | Guía de entrega, créditos, rúbrica y diagrama del Animator |
+| `tools/taller_final/` | Scripts de Python/Blender que generan texturas, cielos, modelos y animaciones |
+| `SourceArt/TallerFinal/` | Arte fuente de Blender y capturas de evidencia |
+| `Taller Final.pdf` | Enunciado del taller |
 
-## Contenido evaluable
+## Clonar y abrir
 
-- Escenario tridimensional dividido en regiones y corredores.
-- Movimiento, interacción, inventario de nueve espacios y combate en primera persona.
-- Rigidbody, colisiones, triggers, checkpoints y restauración del estado del mundo.
-- Enemigos con navegación, percepción, combate, animaciones y destrucción.
-- Iluminación ambiental, linterna, efectos visuales y música dinámica en crescendo.
-- Más de diez materiales y texturas PBR.
-- Modelos originales realizados en Blender e importados como FBX.
-- Condiciones de derrota y victoria con enfrentamiento final.
+```powershell
+git clone --branch taller-final --single-branch https://github.com/camilin69/proyectos-unity.git
+```
 
-Los modelos FBX necesarios para ejecutar el juego están en `EsneiderProtocoloLazaro/Assets/_Game/Art/Models`. La documentación de la entrega y las licencias se encuentra en [`docs/entrega`](docs/entrega).
+1. En **Unity Hub**: **Add > Add project from disk** y elegir `proyectos-unity/TallerFinal`.
+2. Abrir con **Unity 6000.6.9f1**. La primera importación tarda varios minutos (Unity regenera `Library`).
+3. Abrir `Assets/_Project/Scenes/Boot.unity` y pulsar **Play**.
 
-## Solución de problemas
+La música es comercial y no se versiona (`Assets/_Project/Audio/Music/`); el juego funciona sin ella. El
+ejecutable de la entrega sí la incluye.
 
-- Si Unity solicita restaurar paquetes, aceptar y esperar a que finalice.
-- Si el proyecto se abrió con otra versión, cerrarlo e instalar exactamente `6000.6.1f1` desde Unity Hub.
-- Si la escena no inicia automáticamente, abrir `Assets/_Game/Scenes/BOOT.unity` antes de pulsar Play.
-- Si Git muestra rutas demasiado largas en Windows, ejecutar una vez `git config --global core.longpaths true` y volver a clonar.
+## Jugar el ejecutable
+
+Descomprimir el zip de la entrega y abrir `SuenoLucido.exe` (Windows 10/11 de 64 bits).
+Controles, los ocho sueños y cómo está hecho: [`TallerFinal/Docs/README_ENTREGA.md`](TallerFinal/Docs/README_ENTREGA.md).
+
+## Generar el ejecutable
+
+**File > Build Profiles > Windows > Build**, a una carpeta `TallerFinal/Build`. Para compartirlo, comprimir todo
+menos la carpeta `*_BackUpThisFolder_ButDontShipItWithYourGame`.
