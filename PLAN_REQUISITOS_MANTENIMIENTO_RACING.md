@@ -1,6 +1,6 @@
-# Mantenimiento Racing — especificación de requisitos v1.0
+# Mantenimiento Racing — especificación de requisitos v1.1
 
-- **Estado:** especificación para revisión; esta rama contiene planeación, no un juego implementado.
+- **Estado:** desarrollo iniciado en `racing/`; primer incremento jugable C++/WebAssembly. Ver sección 22 para distinguir lo implementado de la visión pendiente.
 - **Producto:** carreras arcade multijugador en un circuito industrial 3D.
 - **Primera entrega jugable:** un mapa, tres familias de vehículos, carreras de 2 a 8 personas y poderes recogidos en pista.
 - **Control decisivo:** `F` activa el poder equipado; acelerar, frenar y derrapar tienen teclas independientes.
@@ -516,9 +516,9 @@ Una captura bonita de pista sin vuelta verificable no cierra ninguna fase. Cada 
 - Reporte de QA-001 a QA-015, métricas RNF-010, incidencias abiertas y decisiones de balance.
 - Créditos/licencias de todos los modelos, texturas, fuentes y sonidos, incluso si se crean internamente.
 
-## 20. Relación con el PDF del taller de Unity
+## 20. Independencia del taller original
 
-El archivo `Taller12026.pdf` del repositorio pide explícitamente un **proyecto Unity** con escena y GameObjects, Rigidbody, colliders/triggers, variables editables en Inspector, diez materiales, un Physic Material, cinco modelos externos y entrega de proyecto Unity comprimido. **Este plan C++/WebGL 2 se elige para acceso por navegador y LAN; por sí mismo no cumpliría una entrega que exija Unity.** Si Mantenimiento Racing se presentará a ese taller, habrá que acordar una versión Unity separada o cambiar el motor antes de afirmar cumplimiento. Las mecánicas de pista, colisiones, triggers de módulos y condiciones de finalización sí pueden trasladarse conceptualmente.
+Por instrucción del usuario, Mantenimiento Racing es un producto independiente. El PDF del taller y el proyecto Unity original no imponen requisitos ni criterios de aceptación a este juego. La plataforma elegida es C++ con salida WebAssembly/WebGL 2 y servidor nativo accesible desde navegadores de la red local.
 
 ## 21. Decisiones pendientes antes de escribir código de producción
 
@@ -529,3 +529,77 @@ El archivo `Taller12026.pdf` del repositorio pide explícitamente un **proyecto 
 5. Congelar versión concreta de Emscripten, Jolt, Boost, compilador y formato de assets al superar fase 1; registrar en archivo de dependencias/ADR, no en una frase que envejece.
 
 **Regla de control de cambios:** una solicitud nueva debe indicar requisito afectado, impacto en mapa/servidor/arte/pruebas, costo estimado y criterio de aceptación. Las coordenadas, pesos de poderes y topes de velocidad no cambian silenciosamente entre builds; se versionan con el mapa y aparecen en notas de versión.
+
+## 22. Registro del primer incremento — 29 de septiembre de 2026
+
+Esta sección registra el código existente; los requisitos de las secciones anteriores siguen siendo la visión de producto y no se consideran todos cumplidos.
+
+**Revisión posterior del mapa:** la sección 23 sustituye las coordenadas, anchuras y pendientes del trazado inicial para la versión jugable actual.
+
+| Área | Implementación actual | Pendiente para aceptación final |
+|---|---|---|
+| Plataforma | Núcleo C++20; renderer C++ OpenGL ES 3 compilado con Emscripten 6.0.10; interfaz HTML/CSS/JS | CMake, empaquetado y perfil mínimo en PCs de oficina |
+| Red | Servidor C++ Crow v1.3.3/Asio 1.36.0, simulación 60 Hz, snapshots JSON 20 Hz, salas aisladas de hasta 8 clientes | Protocolo binario versionado, rate limiting, reconexión con token, predicción y reconciliación |
+| Lobby | Crear/unirse por código, invitación LAN, elección de vehículo, listo, anfitrión, vueltas 1–5 y poderes on/off | Espectadores, estados de latencia y recuperación de sesión |
+| Pista | P01 industrial con los 20 puntos de control; Catmull-Rom centrípeto para evitar pliegues; ancho 18–20 m; relieve y barreras continuas derivados de la misma curva | Resampleo uniforme, análisis de radio/peralte, afinación de anchos, arte final y validación completa GEO |
+| Carrera | Cuenta atrás, progreso continuo sobre spline, vueltas, clasificación, cronómetro, llegada y resultados; cierre 30 s tras primer clasificado o 10 min máximo | Siete puertas de checkpoint explícitas, penalizaciones detalladas y replay de autoridad |
+| Conducción | Física arcade cinemática de paso fijo, aceleración/freno, marcha atrás, giro, derrape con carga, turbo y límites de pista | Chasis rígido Jolt, suspensión física y calibración completa por vehículo |
+| Vehículos | Tres mallas originales con cabina, cristales, luces, parrilla, ruedas animadas y equipamiento por área | GLB/Blender final, libreas individuales, suspensión y daños visuales completos |
+| Objetos | 4 filas × 3 módulos; remache triple, invencibilidad, impulso, mina y EMP; uso con F | Pesos por posición, avisos de ataque, efectos y balance competitivo |
+| Audio/UI | Motor sintetizado, señales UI, selección retro, HUD, minimapa, pausa que no detiene la sala, resultados | Mezcla espacial completa, música original, accesibilidad ampliada y controles remapeables |
+| Práctica | Una persona y cinco rivales con seguimiento de trayectoria | Contrarreloj, IA competitiva y dificultad configurable |
+
+**ADR-001:** se usa Crow/Asio para arrancar el servidor HTTP/WebSocket en Windows; sustituye a Beast en este incremento. Los binarios y dependencias descargadas están excluidos de Git y se reconstruyen con `racing/build.ps1`.
+
+**ADR-002:** se implementa un modelo arcade propio para comprobar conducción y red. No se afirma cumplimiento de RF-030 ni de los requisitos Jolt: no hay simulación de chasis rígido. La red conserva autoridad de velocidad, posiciones, objetos y vueltas.
+
+**ADR-003:** coordenadas originales conservadas, interpolación centrípeta. La interpolación uniforme generaba una inversión cerca de meta por la diferencia entre distancias de los puntos P19/P00/P01. Se añade una prueba de continuidad angular para impedir regresiones. El mapa visible y la proyección de colisión comparten `Track` en `src/core.hpp`.
+
+**ADR-004:** se incorpora práctica con cinco bots para probar de inmediato sin depender de un segundo equipo. Esta modalidad no sustituye las pruebas multijugador LAN ni el contrarreloj especificado.
+
+**Validación:** pruebas nativas de pista, salida, movimiento, límites, poderes, inmunidad y carrera completa; prueba WebSocket con dos jugadores, permisos de anfitrión y aislamiento de salas. La validación en equipos físicos distintos y las mediciones de rendimiento RNF siguen pendientes. Instrucciones, limitaciones y pruebas reproducibles en `racing/README.md`.
+
+## 23. Revisión de circuito v2 y rebote frontal
+
+Cambio solicitado: menos rectas, más curvas enlazadas, pasos estrechos, subidas, bajadas, rampas y rebote hacia atrás al chocar de frente. Sustituye GEO-001/002/005 en el incremento actual; el resto del contrato final se conserva donde no contradiga esta revisión.
+
+- Trazado centrípeto de 25 puntos, aproximadamente 1.505 m de longitud de referencia. Coordenadas XYZ en orden, cierre al primer punto: `(-155,0,-150), (-95,0,-155), (-45,3,-125), (10,7,-155), (65,10,-125), (115,7,-160), (170,3,-145), (210,6,-105), (180,13,-55), (220,20,-5), (190,25,45), (210,23,100), (170,18,145), (115,13,160), (70,16,125), (20,22,160), (-35,26,130), (-85,22,165), (-140,15,145), (-185,9,115), (-160,5,65), (-205,2,20), (-175,5,-25), (-215,2,-75), (-200,0,-125)`.
+- Anchura de asfalto habitual 18 m; pasos de 10 m centrados al 29 %, 53 % y 79 % de la vuelta. Transición por coseno a lo largo de ±6,5 % de vuelta. Zona de salida/llegada de 20 m.
+- Rampas al 18 % y 62 %: 16 m de subida de 3,2 m, seguidos por 10 m de descenso. Se suman al relieve base; se retira el antiguo límite de pendiente del 6 % para esta revisión arcade. Malla, altura física y límites laterales proceden de `Track`.
+- Despegue al atravesar hacia delante la cresta con velocidad superior a 8 m/s; impulso vertical `4 + velocidad × 0,2`, gravedad 18 m/s² y aterrizaje al tocar la superficie. Posición vertical autoritativa del servidor.
+- Las cuatro filas de poderes se reubican al 12 %, 36 %, 57 % y 84 %; separación lateral proporcional a la anchura del tramo para conservar tres módulos accesibles.
+- Un impacto frontal con incidencia normal superior a 0,55 y velocidad superior a 3 m/s invierte la velocidad longitudinal: 42 % de la velocidad previa, limitada a 3–9 m/s. Se cancela turbo/carga y se inhibe aceleración durante 0,35 s. Los roces mantienen el sentido y reducen velocidad; no se aplica otro impulso mientras el coche se aleja del obstáculo.
+- Colisiones entre coches respetan altura: no chocan entre sí cuando la separación vertical supera 2,2 m. Los coches finalizados no bloquean la carretera.
+- Aceptación automatizada: continuidad del trazado, estrechamientos, despegue/aterrizaje en las dos rampas, rebote contra pared con acelerador sostenido, roce lateral, impacto entre coches y finalización de una vuelta por los seis bots. Validación visual adicional en navegador tras recompilar cliente y servidor.
+
+## 24. Revisión de velocidad máxima
+
+Los tres vehículos tienen un límite autoritativo de **200 km/h (55,56 m/s)**. La aceleración de cada modelo y la asistencia de turbo pueden variar, pero el turbo, los boosts de pista y los objetos no pueden elevar la velocidad longitudinal por encima del límite. Fuera del asfalto y tras impactos se aplican reducciones temporales. La dirección a alta velocidad está acotada para que las curvas exijan frenar; los bots reducen aceleración o frenan al aproximarse a una curva. El indicador de velocidad del HUD se expresa en km/h. Aceptación: alcanzar el límite en una trayectoria despejada y comprobar que, aun con turbo, ningún paso de la simulación lo sobrepasa.
+
+
+## 25. Segundo mapa Karts y revisión a 100 km/h — 30 de septiembre de 2026
+
+Esta revisión sustituye el límite de velocidad de la sección 24 y amplía el alcance a dos mapas. El mapa industrial se conserva y Karts adapta el circuito de la imagen entregada por el usuario.
+
+- Karts: trazado plano cerrado de aproximadamente 1,75 km y 24 m de ancho, con S a la izquierda, horquilla superior, U central y diagonal derecha. El eje se define a partir de 41 puntos de la referencia y se interpola con Catmull-Rom centrípeto. No hereda rampas ni relieve de la cantera.
+- Estética: césped, pianos rojos/blancos, neumáticos huecos, gradas amarillas, boxes y estacionamiento. Se mantiene una barrera continua que coincide con el corredor físico de conducción.
+- Selección: el jugador elige circuito para crear sala o práctica; el anfitrión puede cambiarlo en el lobby. Todos reciben el mismo identificador y actualizan pista, minimapa, cajas de poderes y salida. Cambiar de mapa reinicia la preparación; no se permite durante carrera.
+- Velocidad global: máximo de 100 km/h (27,78 m/s) para todos los vehículos y mapas, también con turbo. Aceleraciones base: grúa 8, tractomula 8,5 y volqueta 7,5 m/s²; resistencia proporcional a la velocidad. Turbo aporta 3 m/s² de aceleración adicional y respeta el límite.
+- Aceptación: vuelta completa de seis bots en ambos mapas; prueba de límite de 100 km/h y aceleración reducida; selección replicada entre dos clientes; rechazo de cambio por invitado o durante carrera; revisión visual del trazado, neumáticos y elementos de pista. GPU: liberar buffers del mapa anterior al seleccionar otro.
+
+
+## 26. Límite actualizado a 160 km/h
+
+Por solicitud del usuario, se sustituye el límite de la sección 25 por **160 km/h (44,44 m/s)** en ambos mapas y en todos los vehículos, incluso con turbo. Se conserva la aceleración suave de 7,5–8,5 m/s² y la resistencia progresiva. El lobby y el HUD reflejan el nuevo límite. La prueba de velocidad verifica que se alcanza en una trayectoria despejada y que el turbo no lo supera.
+
+## Actualización implementada: catálogo de circuitos y fluidez
+
+- RF-MAP-11: ofrecer Industrial, Karts, Rusia, China, España, Estados Unidos, Canadá, Italia, Mónaco, Alemania y Australia. Los nueve nuevos son adaptaciones jugables de la referencia suministrada, con calzada de 14 m y trazado plano. Mantener los dos mapas anteriores.
+- RF-MAP-SYNC: el anfitrión elige en el lobby; servidor, clientes, colisiones, parrilla, poderes y minimapa usan el mismo identificador. Rechazar cambios de invitados y cambios durante carrera. Reiniciar el estado listo al cambiar mapa.
+- RF-WALL: resolver roces mediante redirección del movimiento conservando impulso; impactos casi frontales rebotan con el 55 % de velocidad. El acelerador no debe anular instantáneamente el rebote.
+- RF-COAST: resistencia al soltar acelerador de 0,06/s, independiente del freno. Conservar aceleración suave y límite absoluto de 160 km/h, también con turbo. Aplicar restricciones de terreno gradualmente.
+- RNF-UI: reconstruir lista del lobby y resultados solo cuando sus datos cambien; evitar escrituras idénticas del HUD; precalcular el fondo del minimapa; reutilizar respuestas de geometría de cada circuito.
+- RNF-RENDER: reutilizar modelos entre circuitos, liberar geometría del mundo anterior, limitar menú a 30 FPS, suspender render en pestañas ocultas y ajustar resolución interna de 0,7 a 1,15 según cadencia. No reducir el paso autoritativo del servidor para compensar una GPU lenta.
+- RNF-PHYSICS: comparar distancias cuadradas durante búsqueda de segmento y calcular la interpolación completa solo para el segmento elegido. Evitar proyecciones por vehículo al renderizar pistas planas.
+- QA: verificar selección sincronizada de los once mapas, aislamiento de salas, movimiento de dos clientes, límite de velocidad, inercia, rebote y recorrido de seis bots por circuito. Separar la recorribilidad del cierre competitivo de 30 segundos tras el ganador: un bot rezagado puede quedar DNF en partida normal.
+- Límite de validación: pruebas locales no equivalen a garantizar 60 FPS en todos los computadores ni ausencia de latencia en una LAN real. Pendiente calibración competitiva de bots y prueba de aceptación con varios equipos físicos.
